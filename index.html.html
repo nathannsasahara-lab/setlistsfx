@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setlist | SFX</title>
+<style>
+  :root { color-scheme: dark; --bg:#000000; --panel:#000000; --line:#2e323c; --text:#ffffff; --muted:#8a90a0; --accent:#f5a623; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--text); padding:16px; }
+  h1 { font-size:20px; margin:0 0 12px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:12px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  button { background:#2b303b; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-size:14px; cursor:pointer; }
+  button.primary { background:var(--accent); color:#111; border-color:var(--accent); font-weight:600; }
+  button.chip { border-radius:999px; padding:6px 12px; }
+  button.chip.on { outline:2px solid var(--accent); }
+  button.small { padding:4px 9px; font-size:12px; border-radius:999px; }
+  input, textarea { background:#101217; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:8px; font-size:14px; width:100%; }
+  textarea { min-height:80px; }
+  .muted { color:var(--muted); font-size:13px; }
+  #songs { list-style:none; padding:0; margin:0; }
+  #songs li { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 8px; border-bottom:1px solid var(--line); cursor:pointer; border-radius:6px; }
+  .num { color:var(--muted); font-variant-numeric: tabular-nums; min-width:28px; }
+  .name { flex:1; }
+  .tags { display:flex; flex-wrap:wrap; gap:4px; justify-content:flex-end; max-width:45%; }
+  .tag { font-size:12px; padding:3px 9px; border-radius:999px; background:#2b303b; white-space:nowrap; color:#111; }
+  .tag.vazio { color:var(--muted); background:#2b303b; }
+  img#preview { max-width:100%; border-radius:8px; margin-top:8px; display:none; }
+  #modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); align-items:center; justify-content:center; padding:16px; z-index:10; }
+  #modalBox { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; width:100%; max-width:460px; max-height:90vh; overflow:auto; }
+  .panel:has(#colBg) { display:none; }
+  @media (max-width: 480px) { .tags { max-width:50%; } }
+</style>
+<style id="referencia">
+  :root { --bg:#07050f; --panel:#1d1540; --line:#2a2158; --text:#f4f2ff; --muted:#a9a3c9; --accent:#2dd4bf; }
+  body { background:linear-gradient(160deg,#07050f 0%,#050c14 100%); color:var(--text); font-family: 'Inter', system-ui, sans-serif; min-height:100vh; }
+  h1 { font-weight:800; color:#fff; }
+  strong { font-weight:700; color:#fff; }
+  .panel { background:linear-gradient(160deg,#171134 0%,#0e1628 100%); border:1px solid #2a2158; border-radius:18px; box-shadow:0 10px 28px rgba(0,0,0,.35); }
+  button { background:#1c1545; color:#f4f2ff; border:1px solid #2a2158; border-radius:999px; font-weight:600; }
+  button:hover { background:#241b55; }
+  button.primary { background:linear-gradient(90deg,#2dd4bf,#7c5cff); color:#fff; border-color:transparent; box-shadow:0 6px 18px rgba(45,212,191,.3); }
+  button.chip { border-radius:999px; }
+  button.chip.on { outline:2px solid #2dd4bf; }
+  input, textarea, select { background:#0b0817; color:#f4f2ff; border:1px solid #2a2158; border-radius:12px; }
+  input:focus, textarea:focus, select:focus { outline:none; border-color:#2dd4bf; }
+  #songs li { border-bottom:1px solid #2a2158; border-radius:12px; }
+  #songs li:hover { background:#1c1545; }
+  .muted { color:#a9a3c9; }
+  #modalBox { background:linear-gradient(160deg,#171134 0%,#0e1628 100%); border:1px solid #2a2158; border-radius:20px; box-shadow:0 20px 50px rgba(0,0,0,.5); }
+  .tag { border-radius:999px; }
+</style>
+<style id="abas">
+  body { padding-bottom:110px; }
+  .panel[data-tab]:not(.active) { display:none; }
+  #tabbar { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(12px + env(safe-area-inset-bottom,0px)); width:calc(100% - 24px); max-width:460px; display:flex; justify-content:space-between; align-items:stretch; gap:4px; padding:6px; background:rgba(255,255,255,.10); -webkit-backdrop-filter:blur(22px) saturate(180%); backdrop-filter:blur(22px) saturate(180%); border:1px solid rgba(255,255,255,.22); border-radius:999px; box-shadow:0 8px 32px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25); z-index:50; }
+  #tabbar button { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:8px 2px; background:transparent; border:none; border-radius:999px; color:rgba(255,255,255,.62); box-shadow:none; font-size:11px; font-weight:500; }
+  #tabbar button:hover { background:transparent; }
+  #tabbar button span { line-height:1; }
+  #tabbar button.on { background:rgba(255,255,255,.18); color:#ffffff; box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 2px 10px rgba(0,0,0,.25); }
+</style>
+<style id="titulo">
+  h1 { text-align:center; display:block; width:fit-content; margin:6px auto 18px; padding:10px 26px; border-radius:999px; background:linear-gradient(90deg,#2dd4bf,#7c5cff); color:#ffffff; font-family: 'Arial Black', 'Helvetica Neue', Arial, sans-serif; font-size:20px; font-weight:800; letter-spacing:.5px; box-shadow:0 6px 18px rgba(45,212,191,.3); }
+</style>
+<style id="zoom">
+  input, textarea, select { font-size:16px !important; }
+</style>
+<style id="ajudaaba">
+  .ajuda-wrap { display:flex; justify-content:flex-end; margin:0 0 4px; }
+  .ajuda-wrap:not(.active) { display:none; }
+</style>
+<style id="correcao-degrade">
+  button.primary, #abrirExport, #tabbar button.on, #listaChips span, h1 {
+    background-clip: padding-box;
+    background-repeat: no-repeat;
+    background-origin: padding-box;
+  }
+  button.primary, #abrirExport { border-color: transparent; }
+</style>
+</head>
+<body>
+
+<div id="loading" style="position:fixed;inset:0;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;z-index:99;font-size:16px;padding:24px;text-align:center">Carregando seus shows e estoque...</div>
+<div class="ajuda-wrap" data-tab="listas"><button id="abrirAjuda" style="padding:7px 14px; font-size:13px; background:rgba(255,255,255,.22); color:#ffffff; border:1px solid rgba(255,255,255,.45);">Como usar</button></div>
+<h1>Setlist | SFX</h1>
+
+<div class="panel" data-tab="listas">
+  <strong>Shows salvos</strong>
+  <div class="row" style="margin-top:8px">
+    <select id="listaSelect" style="width:auto; flex:1"></select>
+    <button id="listaAbrir" style="display:none;">Abrir</button>
+    <button id="listaNova" style="color:#22c55e; border-color:rgba(34,197,94,.55);">Novo</button>
+    <button id="listaExcluir" style="color:#ff4d4d; border-color:rgba(255,77,77,.55);">Excluir</button>
+  </div>
+  <div id="listaChips" class="row" style="margin-top:8px"></div>
+  <div class="row" style="margin-top:8px">
+    <input type="text" id="listaNome" placeholder="Nome do show (ex.: Show sábado)">
+    <button id="listaSalvar" class="primary">Salvar</button>
+  </div>
+  <p class="muted" id="listaInfo" style="margin:8px 0 0"></p>
+  <p id="topStatus" style="margin:6px 0 0;color:#f5a623;font-size:14px"></p>
+  <details style="margin-top:10px">
+    <summary class="muted">Backup em texto (use se os shows não aparecerem)</summary>
+    <textarea id="backupBox" placeholder="Toque em Gerar backup, copie o texto para o bloco de notas. Para restaurar, cole o texto aqui e toque em Restaurar." style="min-height:90px;margin-top:6px"></textarea>
+    <div class="row" style="margin-top:6px"><button id="gerarBackup">Gerar backup</button><button id="restaurarBackup">Restaurar backup</button></div>
+  </details>
+</div>
+
+
+<div class="panel" data-tab="estoque">
+  <strong>Quantidade de efeitos disponíveis</strong>
+  <p class="muted" style="margin:6px 0 10px">Defina quantas unidades existem de cada efeito. Efeito sem quantidade fica oculto no pop-up. Cada drop marcado (Drop 1 ou Drop 2) usa 1 unidade.</p>
+  <div id="stockBox"></div>
+  <div style="margin-top:12px">
+    <textarea id="stockPaste" placeholder="Cole o estoque, uma linha por efeito. Ex.: 7 FOGO ou FOGO - 7" style="min-height:70px"></textarea>
+    <div class="row" style="margin-top:6px"><button id="applyStock">Aplicar estoque colado</button></div>
+  </div>
+</div>
+
+<div class="panel" data-tab="musicas">
+  <div class="row">
+    <input type="file" id="imgFile" accept="image/*" style="width:auto">
+    <button id="ocrBtn" class="primary">Ler print (OCR)</button>
+  </div>
+  <img id="preview" alt="Prévia do setlist">
+  <p class="muted" id="status">Carregue um print do setlist ou cole o show abaixo.</p>
+  <textarea id="pasteBox" placeholder="Uma música por linha"></textarea>
+  <div class="row" style="margin-top:8px">
+    <button id="usePaste">Usar texto colado</button>
+  </div>
+</div>
+
+<div class="panel" data-tab="musicas">
+  <div class="row" style="justify-content:space-between; margin-bottom:8px">
+    <strong>Músicas (<span id="count">0</span>)</strong>
+    <div class="row">
+      <button id="addSong">+ Música</button>
+      <button id="clearNoFx">Limpar sem efeito</button>
+      <button id="exportImg" style="display:none">Exportar imagem</button>
+      <button id="exportImg916" style="display:none">Exportar 9:16</button>
+      <button id="exportJson" style="display:none">Exportar JSON</button>
+      <button id="exportCsv" style="display:none">Exportar CSV</button>
+      <button id="abrirExport" class="primary" style="width:100%; padding:10px; font-size:15px; font-weight:700; background:linear-gradient(90deg,#2dd4bf,#3fb8d9); color:#ffffff; box-shadow:0 0 14px rgba(45,212,191,.4);">Compartilhar</button>
+      <button id="exportPdf" style="display:none">Exportar PDF</button>
+    </div>
+  </div>
+  <ul id="songs"></ul>
+</div>
+
+<div class="panel" data-tab="relatorio">
+  <strong>Relatório de efeitos</strong>
+  <div id="report" style="margin-top:8px"></div>
+</div>
+
+<div class="panel">
+  <strong>Aparência</strong>
+  <div class="row" style="margin-top:8px">
+    <label class="muted">Fundo <input type="color" id="colBg" value="#14161b" style="width:48px"></label>
+    <label class="muted">Painéis <input type="color" id="colPanel" value="#1e2128" style="width:48px"></label>
+    <label class="muted">Texto <input type="color" id="colText" value="#e8eaf0" style="width:48px"></label>
+    <button id="resetTheme">Padrão</button>
+  </div>
+</div>
+
+<div class="panel" data-tab="efeitos">
+  <div class="row" style="margin-bottom:8px"><strong>Efeitos e cores</strong></div>
+  <div id="effectMgr"></div>
+  <div class="row" style="margin-top:10px">
+    <input type="text" id="newEffectName" placeholder="Novo efeito" style="flex:1">
+    <button id="addEffect">+ Efeito</button>
+  </div>
+</div>
+
+<nav id="tabbar">
+  <button data-tab="listas" aria-label="Shows" onclick="showTab('listas')"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Shows</span></button>
+  <button data-tab="estoque" aria-label="Estoque" onclick="showTab('estoque')"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg><span>Estoque</span></button>
+  <button data-tab="musicas" aria-label="Setlist" onclick="showTab('musicas')"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Setlist</span></button>
+  <button data-tab="relatorio" aria-label="Relatório" onclick="showTab('relatorio')"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-8M21 20H3"/></svg><span>Relatório</span></button>
+  <button data-tab="efeitos" aria-label="Efeitos" onclick="showTab('efeitos')"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/></svg><span>Efeitos</span></button>
+  </nav>
+<div id="exportModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); align-items:center; justify-content:center; padding:16px; z-index:60;">
+  <div style="background:rgba(10,12,22,.55); -webkit-backdrop-filter:blur(22px) saturate(160%); backdrop-filter:blur(22px) saturate(160%); border:1px solid rgba(255,255,255,.18); border-radius:26px; padding:14px; width:100%; max-width:240px; box-shadow:0 12px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.2); color:#ffffff;">
+    <div style="font-weight:700; font-size:15px; margin-bottom:10px; text-align:center;">Compartilhar</div>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <button id="expPdf" style="padding:9px; font-size:14px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.25); border-radius:999px; color:#ffffff;">Salvar PDF</button>
+      <button id="expImg" style="padding:9px; font-size:14px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.25); border-radius:999px; color:#ffffff;">Salvar PC (16:9)</button>
+      <button id="expImg916" style="padding:9px; font-size:14px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.25); border-radius:999px; color:#ffffff;">Salvar Celular (9:16)</button>
+      <button id="expCancelar" style="padding:9px; font-size:14px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.25); border-radius:999px; color:#ffffff;">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div id="ajudaModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); align-items:center; justify-content:center; padding:14px; z-index:65;">
+  <div style="background:rgba(10,12,22,.5); -webkit-backdrop-filter:blur(26px) saturate(180%); backdrop-filter:blur(26px) saturate(180%); border:1px solid rgba(255,255,255,.25); border-radius:24px; padding:18px; width:100%; max-width:520px; max-height:82vh; overflow:auto; color:#ffffff; font-size:14px; line-height:1.5; box-shadow:0 12px 40px rgba(0,0,0,.45);">
+    <div style="font-weight:800; font-size:18px; margin-bottom:10px; text-align:center;">Como usar o app</div>
+
+    <h3 style="margin:14px 0 6px; font-size:15px;">Shows</h3>
+    <ul style="margin:0; padding-left:18px;">
+      <li>Digite o nome em "Nome do show" e toque em <b>Salvar</b>.</li>
+      <li>Os shows salvos aparecem como botões. Toque em um para abrir.</li>
+      <li><b>Nova</b> limpa músicas e estoque para começar do zero. <b>Excluir</b> apaga o show escolhido.</li>
+      <li>Alterações feitas num show aberto são salvas automaticamente.</li>
+      <li><b>Backup em texto</b>: gere, copie e guarde. Para restaurar, cole o texto e toque em Restaurar.</li>
+    </ul>
+
+    <h3 style="margin:14px 0 6px; font-size:15px;">Estoque</h3>
+    <ul style="margin:0; padding-left:18px;">
+      <li>Digite a quantidade de cada efeito. Efeito sem quantidade fica oculto no pop-up das músicas.</li>
+      <li>Deslize o dedo no botão ⇅ para cima (aumenta) ou para baixo (diminui).</li>
+      <li>Ou cole uma lista, uma linha por efeito, como "6X tortas" ou "FOGO - 7".</li>
+      <li>Cada Drop 1 ou Drop 2 marcado usa 1 unidade do estoque.</li>
+    </ul>
+
+    <h3 style="margin:14px 0 6px; font-size:15px;">Setlist</h3>
+    <ul style="margin:0; padding-left:18px;">
+      <li><b>Ler print</b>: escolha o print do setlist e toque em Ler print (OCR).</li>
+      <li><b>Colar</b>: cole a lista na caixa e toque em Usar texto colado.</li>
+      <li>Toque em uma música para abrir o pop-up. Toque no nome do efeito para ligar (entra como Drop 1). Marque Drop 1 e Drop 2 quando precisar. Toque no nome de novo para remover.</li>
+      <li>No pop-up você também corrige o nome da música.</li>
+      <li><b>+ Música</b> cria uma música nova. O ✕ remove a música da lista.</li>
+      <li><b>Limpar sem efeito</b> apaga as músicas sem nenhum efeito marcado.</li>
+      <li><b>Compartilhar</b>: Salvar PDF, Salvar PC (16:9) ou Salvar Celular (9:16). O PDF inclui só as músicas com efeito.</li>
+    </ul>
+
+    <h3 style="margin:14px 0 6px; font-size:15px;">Relatório</h3>
+    <p style="margin:0;">Mostra o total de efeitos usados e quantas vezes cada um foi usado.</p>
+
+    <h3 style="margin:14px 0 6px; font-size:15px;">Efeitos</h3>
+    <ul style="margin:0; padding-left:18px;">
+      <li>Crie efeitos com <b>+ Efeito</b>.</li>
+      <li>Escolha a cor de cada um no seletor colorido.</li>
+      <li>Renomeie pelo campo de texto ou apague pelo ✕.</li>
+    </ul>
+
+    <h3 style="margin:14px 0 6px; font-size:15px;">Dicas</h3>
+    <ul style="margin:0; padding-left:18px;">
+      <li>Se aparecer aviso para liberar salvamento de dados, abra o menu <b>Permissões</b> do artefato.</li>
+      <li>Se algo não aparecer, feche o app por completo e abra de novo pelo link.</li>
+      <li>Faça um backup em texto antes de trocar de aparelho.</li>
+    </ul>
+
+    <div class="row" style="justify-content:center; margin-top:16px;"><button id="fecharAjuda" class="primary" style="padding:8px 22px;">Fechar</button></div>
+  </div>
+</div>
+
+<div id="modal">
+  <div id="modalBox">
+    <input type="text" id="modalName" placeholder="Nome da música" style="margin-bottom:12px">
+    <div class="muted" style="margin-bottom:6px">Efeitos desta música (toque para ligar ou desligar)</div>
+    <div id="modalEffects"></div>
+    <div class="row" style="margin-top:14px; justify-content:flex-end">
+      <button id="modalClose" class="primary">Pronto</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let EFFECTS = {
+  'CO2': '#9ca3af',
+  'FOGO': '#f97316',
+  'SILVER JET': '#d4a017',
+  'COMET': '#e5484d',
+  'MINE': '#8b5cf6',
+  'LASER': '#22c55e',
+  'TORTA': '#22d3ee',
+  'LEQUE': '#2563eb',
+  'PAPEL': '#ffffff',
+  'SERPENTINA': '#c4b5fd'
+};
+const DROPS = [1, 2];
+const UNIDADES = {};
+
+const ORDEM_EFEITOS = ['CO2', 'FOGO', 'COMET', 'MINE', 'SILVER JET', 'TORTA', 'LEQUE', 'SERPENTINA', 'PAPEL', 'LASER'];
+function ordenados() {
+  return Object.keys(EFFECTS).sort((a, b) => {
+    const ia = ORDEM_EFEITOS.indexOf(a), ib = ORDEM_EFEITOS.indexOf(b);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+}
+let STOCK = {};
+let LISTAS = {};
+let listaSelecionada = null;
+let dbQueue = Promise.resolve();
+let listaAtual = null;
+let listasLoaded = false;
+let lastListasJson = '';
+let effectsLoaded = false;
+let lastSavedEffects = '';
+
+let songs = [];
+let uid = 1;
+let curId = null;
+let tesseractReady = null;
+
+const $ = s => document.querySelector(s);
+
+/* ---------- OCR ---------- */
+
+function loadTesseract() {
+  if (window.Tesseract) return Promise.resolve();
+  if (tesseractReady) return tesseractReady;
+  tesseractReady = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js';
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('Falha ao carregar o OCR. Verifique a conexão.'));
+    document.head.appendChild(s);
+  });
+  return tesseractReady;
+}
+
+function setStatus(t) {
+  $('#status').textContent = t;
+  const ts = document.getElementById('topStatus');
+  if (ts) ts.textContent = t;
+}
+
+$('#imgFile').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const img = $('#preview');
+  img.src = URL.createObjectURL(f);
+  img.style.display = 'block';
+});
+
+$('#ocrBtn').onclick = async () => {
+  const f = $('#imgFile').files[0];
+  if (!f) return alert('Escolha um print primeiro.');
+  
+  try {
+    setStatus('Carregando o motor de OCR...');
+    await loadTesseract();
+    const { data } = await Tesseract.recognize(f, 'por+eng', {
+      logger: m => { if (m.status) setStatus(`${m.status} ${Math.round((m.progress || 0) * 100)}%`); }
+    });
+    setSongsFromText(data.text);
+    setStatus(`${songs.length} linhas encontradas. Confira os nomes.`);
+  } catch (err) {
+    setStatus(err.message || 'Erro no OCR. Cole o texto abaixo.');
+  }
+};
+
+/* ---------- Texto ---------- */
+
+$('#usePaste').onclick = () => {
+  const txt = $('#pasteBox').value;
+  if (!txt.trim()) return;
+  
+  setSongsFromText(txt);
+  $('#pasteBox').value = '';
+  setStatus(`${songs.length} músicas carregadas.`);
+};
+
+function setSongsFromText(text) {
+  listaAtual = null;
+  renderListas();
+  songs = text.split('\n')
+    .map(l => l.replace(/^\s*\d{1,3}[\.\)\-:]?\s+/, '').trim())
+    .filter(l => l.length > 1)
+    .map(name => ({ id: uid++, name, effects: [] }));
+  render();
+}
+
+/* ---------- Lista ---------- */
+
+function render() {
+  const ul = $('#songs');
+  ul.innerHTML = '';
+  songs.forEach((s, i) => {
+    const li = document.createElement('li');
+    const cols = s.effects.map(e => EFFECTS[e.eff]).filter(Boolean).map(c => c + '66');
+    if (cols.length === 1) li.style.background = cols[0];
+    else if (cols.length > 1) li.style.background = `linear-gradient(90deg, ${cols.join(', ')})`;
+    li.onclick = () => openModal(s.id);
+
+    const num = document.createElement('span');
+    num.className = 'num';
+    num.textContent = `${i + 1}.`;
+
+    const name = document.createElement('span');
+    name.className = 'name';
+    name.textContent = s.name;
+
+    const tags = document.createElement('div');
+    tags.className = 'tags';
+    if (!s.effects.length) {
+      const t = document.createElement('span');
+      t.className = 'tag vazio';
+      t.textContent = 'sem efeito';
+      tags.appendChild(t);
+    } else {
+      s.effects.forEach(e => {
+        const t = document.createElement('span');
+        t.className = 'tag';
+        t.textContent = e.eff + (e.drop ? ' · drop ' + e.drop : '');
+        t.style.background = EFFECTS[e.eff] || '#888';
+        tags.appendChild(t);
+      });
+    }
+
+    const del = document.createElement('button');
+    del.textContent = '\u2715';
+    del.title = 'Remover música';
+    del.style.padding = '2px 8px';
+    del.style.color = '#e5484d';
+    del.onclick = ev => {
+      ev.stopPropagation();
+      songs = songs.filter(x => x.id !== s.id);
+      render();
+    };
+
+    li.append(num, name, tags, del);
+    ul.appendChild(li);
+  });
+  $('#count').textContent = songs.length;
+  renderEffects();
+  if ($('#modal').style.display === 'flex') drawModal();
+}
+
+$('#addSong').onclick = () => {
+  const s = { id: uid++, name: 'Nova música', effects: [] };
+  songs.push(s);
+  render();
+  openModal(s.id);
+};
+
+/* ---------- Pop-up de efeitos ---------- */
+
+function usedCount(eff) {
+  return songs.reduce((t, s) => t + s.effects.filter(e => e.eff === eff).length, 0);
+}
+
+function available(eff) {
+  if (!(eff in STOCK)) return 0;
+  return STOCK[eff] - usedCount(eff);
+}
+
+const ALIASES = { 'fire': 'fogo' };
+
+function normNome(t) {
+  return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/х/g, 'x').replace(/\s+/g, ' ').trim();
+}
+
+function parseStock(text) {
+  const result = { ok: {}, nao: [] };
+  const escRe = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  text.split('\n').forEach(line => {
+    const raw = line.trim();
+    if (!raw) return;
+    let work = raw;
+    let key = null;
+    Object.keys(EFFECTS).filter(k => /\d/.test(k)).forEach(k => {
+      const re = new RegExp(escRe(k), 'i');
+      if (!key && re.test(work)) { key = k; work = work.replace(re, ' '); }
+    });
+    const m = work.match(/(\d+)/);
+    if (!m) { result.nao.push(raw); return; }
+    const n = parseInt(m[1], 10);
+    const nome = normNome(work.replace(m[1], ' ').replace(/[-:–—=|×]/g, ' ')).replace(/x/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!key) {
+      const base = ALIASES[nome] || nome;
+      const cands = [base, base.replace(/es$/, ''), base.replace(/s$/, '')];
+      key = Object.keys(EFFECTS).find(k => cands.includes(normNome(k)));
+      if (!key) {
+        const pad = t => ' ' + t + ' ';
+        const parciais = Object.keys(EFFECTS).filter(k => {
+          const kn = normNome(k);
+          return pad(nome).includes(pad(kn)) || pad(kn).includes(pad(nome));
+        });
+        if (parciais.length === 1) key = parciais[0];
+      }
+    }
+    if (key) result.ok[key] = n;
+    else result.nao.push(raw);
+  });
+  return result;
+}
+
+$('#applyStock').onclick = () => {
+  const txt = $('#stockPaste').value;
+  if (!txt.trim()) return setStatus('Cole o estoque primeiro.');
+  const r = parseStock(txt);
+  const keys = Object.keys(r.ok);
+  keys.forEach(k => { STOCK[k] = r.ok[k]; });
+  $('#stockPaste').value = '';
+  render();
+  setStatus(keys.length + ' efeito(s) atualizados.' + (r.nao.length ? ' Não reconhecidos: ' + r.nao.join('; ') : ''));
+};
+
+function hideLoading() {
+  if (!(effectsLoaded && listasLoaded)) return;
+  const l = document.getElementById('loading');
+  if (l) l.remove();
+}
+
+async function userDocRef(db, nome) {
+  const user = await window.claude?.use?.('user');
+  if (!user) return null;
+  const id = await user.id();
+  return db.collection('data/users/' + id).doc(nome);
+}
+
+async function loadListas() {
+  try {
+    const db = await window.claude?.use?.('db');
+    if (db) {
+      const ref = await userDocRef(db, 'listas');
+      const snap = ref ? await ref.get() : null;
+      const d = snap && snap.exists ? snap.data() : null;
+      if (d && d.listas) LISTAS = { ...d.listas, ...LISTAS };
+    }
+  } catch (e) {}
+  listasLoaded = true;
+  lastListasJson = '';
+  renderListas();
+  hideLoading();
+  persistListas();
+}
+
+const MSG_ARM = 'Não consegui acessar o armazenamento. Abra o menu Permissões deste artefato e permita salvar dados.';
+
+function withTimeout(fn, ms) {
+  return Promise.race([fn(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+}
+
+function persistListas() {
+  if (!listasLoaded) { setStatus('Carregando seus shows. Salvo assim que terminar.'); return; }
+  const j = JSON.stringify(LISTAS);
+  if (j === lastListasJson) return;
+  lastListasJson = j;
+  const snap = JSON.parse(j);
+  dbQueue = dbQueue.then(() => withTimeout(async () => {
+    const db = await window.claude?.use?.('db');
+    const ref = db ? await userDocRef(db, 'listas') : null;
+    if (!ref) { setStatus(MSG_ARM); return; }
+    await ref.set({ listas: snap });
+    const back = await ref.get();
+    const ok = back.exists && JSON.stringify((back.data() || {}).listas) === JSON.stringify(snap);
+    setStatus(ok
+      ? 'Shows salvos e confirmados (' + Object.keys(snap).length + ' no total).'
+      : 'Salvei, mas não consegui confirmar. Recarregue a página e veja.');
+  }, 15000)).catch(e => setStatus(e && e.message === 'timeout'
+    ? 'Demorou demais para salvar. Abra Permissões deste artefato e permita salvar dados.'
+    : 'Não foi possível salvar agora. Tente de novo.'));
+}
+
+function snapshotSongs() {
+  return songs.map(s => ({ name: s.name, effects: s.effects.map(e => ({ eff: e.eff, drop: e.drop })) }));
+}
+
+function snapshotLista() {
+  return {
+    songs: snapshotSongs(),
+    efeitos: JSON.parse(JSON.stringify(EFFECTS)),
+    estoque: JSON.parse(JSON.stringify(STOCK))
+  };
+}
+
+function autoSaveLista() {
+  if (!listaAtual || !listasLoaded) return;
+  LISTAS[listaAtual] = snapshotLista();
+  persistListas();
+}
+
+function renderListas() {
+  const sel = $('#listaSelect');
+  if (!sel) return;
+  sel.innerHTML = '';
+  const nomes = Object.keys(LISTAS);
+  if (!nomes.length) sel.add(new Option('(nenhum show salvo)', ''));
+  nomes.forEach(n => sel.add(new Option(n, n)));
+  if (listaAtual && LISTAS[listaAtual]) sel.value = listaAtual;
+  if (listaSelecionada && LISTAS[listaSelecionada]) sel.value = listaSelecionada;
+  const btnAbrir = document.getElementById('listaAbrir');
+  if (btnAbrir) btnAbrir.style.display = 'none';
+  const chips = $('#listaChips');
+  if (chips) {
+    chips.innerHTML = '';
+    chips.style.marginTop = '8px';
+    nomes.forEach(n => {
+      const b = document.createElement('button');
+      b.textContent = n;
+      if (n === listaAtual) b.className = 'primary';
+      if (n === listaSelecionada) b.style.outline = '2px solid #2dd4bf';
+      b.onclick = () => { listaSelecionada = (listaSelecionada === n ? null : n); renderListas(); };
+      if (n === listaSelecionada) {
+        const ab = document.createElement('span');
+        ab.textContent = 'Abrir';
+        ab.style.cssText = 'display:inline-block; margin-left:10px; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:700; background:linear-gradient(90deg,#2dd4bf,#3fb8d9); color:#ffffff;';
+        ab.onclick = ev => { ev.stopPropagation(); abrirLista(n); };
+        b.appendChild(ab);
+      }
+      chips.appendChild(b);
+    });
+  }
+  $('#listaNome').value = listaAtual || '';
+  $('#listaInfo').textContent = listaAtual
+    ? 'Show aberto: ' + listaAtual + ' (salva automaticamente)'
+    : 'Nenhum show aberto. Digite um nome e toque em Salvar.';
+}
+
+$('#listaSalvar').onclick = () => {
+  const nome = ($('#listaNome').value || '').trim();
+  if (!nome) return setStatus('Digite um nome para o show.');
+  if (LISTAS[nome] && nome !== listaAtual) return setStatus('Já existe um show com esse nome.');
+  listaAtual = nome;
+  LISTAS[nome] = snapshotLista();
+  persistListas();
+  renderListas();
+  setStatus('Show "' + nome + '" salva.');
+};
+
+function abrirLista(n) {
+  if (!n || !LISTAS[n]) return setStatus('Escolha um show para abrir.');
+  listaAtual = n;
+  listaSelecionada = null;
+  if ('efeitos' in LISTAS[n] || 'estoque' in LISTAS[n]) {
+    EFFECTS = { ...(LISTAS[n].efeitos || {}) };
+    STOCK = { ...(LISTAS[n].estoque || {}) };
+  }
+  songs = (LISTAS[n].songs || []).map(s => ({
+    id: uid++,
+    name: s.name,
+    effects: (s.effects || []).map(e => ({ eff: e.eff, drop: e.drop }))
+  }));
+  render();
+  renderListas();
+  setStatus('Show "' + n + '" aberta.');
+}
+
+$('#listaAbrir').onclick = () => abrirLista(listaSelecionada || $('#listaSelect').value);
+
+$('#listaNova').onclick = () => {
+  listaAtual = null;
+  songs = [];
+  STOCK = {};
+  $('#pasteBox').value = '';
+  render();
+  renderListas();
+  setStatus('Show novo. Digite o nome e toque em Salvar, ou cole as músicas.');
+};
+
+let excluirPendente = null;
+let excluirTimer = null;
+function resetExcluir() {
+  const btn = $('#listaExcluir');
+  excluirPendente = null;
+  clearTimeout(excluirTimer);
+  btn.textContent = 'Excluir';
+  btn.style.background = '';
+  btn.style.color = '#ff4d4d';
+  btn.style.borderColor = 'rgba(255,77,77,.55)';
+}
+$('#listaExcluir').onclick = () => {
+  const n = listaAtual || $('#listaSelect').value;
+  if (!n || !LISTAS[n]) return setStatus('Escolha um show para excluir.');
+  const btn = $('#listaExcluir');
+  if (excluirPendente !== n) {
+    excluirPendente = n;
+    btn.textContent = 'Confirmar exclusão';
+    btn.style.background = '#dc2626';
+    btn.style.color = '#ffffff';
+    btn.style.borderColor = '#dc2626';
+    clearTimeout(excluirTimer);
+    excluirTimer = setTimeout(resetExcluir, 4000);
+    setStatus('Toque de novo em "Confirmar exclusão" para apagar o show "' + n + '".');
+    return;
+  }
+  resetExcluir();
+  delete LISTAS[n];
+  if (listaAtual === n) { listaAtual = null; songs = []; }
+  persistListas();
+  render();
+  renderListas();
+  setStatus('Show "' + n + '" excluído.');
+};
+
+$('#gerarBackup').onclick = () => {
+  $('#backupBox').value = JSON.stringify(LISTAS);
+  setStatus('Backup gerado. Copie o texto da caixa e guarde em um lugar seguro.');
+};
+
+$('#restaurarBackup').onclick = () => {
+  let d;
+  try { d = JSON.parse($('#backupBox').value); } catch (e) { return setStatus('Texto inválido. Cole o backup completo.'); }
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return setStatus('Texto inválido. Cole o backup completo.');
+  LISTAS = { ...LISTAS, ...d };
+  lastListasJson = '';
+  renderListas();
+  persistListas();
+  setStatus('Backup restaurado: ' + Object.keys(d).length + ' show(s).');
+};
+
+function nomeArquivo(ext) {
+  const base = (listaAtual || 'Show sem nome').replace(/[\/\\:*?"<>|]/g, '').trim() || 'Show sem nome';
+  return base + ' Setlist SFX.' + ext;
+}
+
+function exportarImagem(vertical) {
+  if (!songs.length) return setStatus('Nenhuma música no show.');
+  const sc = vertical ? 1.6 : 1;
+  const W = vertical ? 675 : 900, rowH = 52, top = 96;
+  const nomeArq = nomeArquivo(vertical ? 'jpg' : 'png');
+  const cnt = {};
+  songs.forEach(sg => sg.effects.forEach(e => { cnt[e.eff] = (cnt[e.eff] || 0) + 1; }));
+  const ents = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
+  const totalUsos = ents.reduce((t, [, n]) => t + n, 0);
+  const resumoH = ents.length ? 60 + ents.length * 28 : 0;
+  const H = Math.max(top + rowH * songs.length + 24 + resumoH, vertical ? 1200 : 0);
+  const c = document.createElement('canvas');
+  c.width = W * sc; c.height = H * sc;
+  const g = c.getContext('2d');
+  g.setTransform(sc, 0, 0, sc, 0, 0);
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, W, H);
+  g.fillStyle = '#fff';
+  g.font = 'bold 28px system-ui, sans-serif';
+  g.fillText('Setlist | SFX', 24, 44);
+  g.font = 'bold 30px system-ui, sans-serif';
+  g.fillStyle = '#ddd';
+  g.fillText(listaAtual || 'Show sem nome', 24, 78);
+
+  songs.forEach((sg, i) => {
+    const y = top + i * rowH;
+    const cols = sg.effects.map(e => EFFECTS[e.eff]).filter(Boolean);
+    if (cols.length) {
+      const grad = g.createLinearGradient(0, 0, W, 0);
+      cols.forEach((cor, k) => grad.addColorStop(cols.length === 1 ? 0 : k / (cols.length - 1), cor));
+      g.globalAlpha = 0.35;
+      g.fillStyle = grad;
+      g.fillRect(0, y, W, rowH - 6);
+      g.globalAlpha = 1;
+    }
+    // tags à direita
+    g.font = 'bold 14px system-ui, sans-serif';
+    let x = W - 14;
+    const tagsDesenho = sg.effects.slice().reverse().map(e => {
+      const label = e.eff + (e.drop ? ' · drop ' + e.drop : '');
+      const w = g.measureText(label).width + 18;
+      return { label, w, cor: EFFECTS[e.eff] || '#888' };
+    });
+    let tagsW = 0;
+    tagsDesenho.forEach(t => { tagsW += t.w + 6; });
+    tagsDesenho.forEach(t => {
+      x -= t.w;
+      g.fillStyle = t.cor;
+      g.fillRect(x, y + 10, t.w, 26);
+      g.fillStyle = '#111';
+      g.fillText(t.label, x + 9, y + 28);
+      x -= 6;
+    });
+    // nome da música, cortado se não couber
+    g.font = '18px system-ui, sans-serif';
+    g.fillStyle = '#fff';
+    let nome = (i + 1) + '. ' + sg.name;
+    const maxW = W - tagsW - 40;
+    while (g.measureText(nome).width > maxW && nome.length > 4) nome = nome.slice(0, -1);
+    if (nome !== (i + 1) + '. ' + sg.name) nome = nome.slice(0, -1) + '…';
+    g.fillText(nome, 16, y + 30);
+  });
+
+  if (ents.length) {
+    const y0 = top + rowH * songs.length + 40;
+    g.fillStyle = '#fff';
+    g.font = 'bold 22px system-ui, sans-serif';
+    g.fillText('Total: ' + totalUsos, 24, y0);
+    g.font = '18px system-ui, sans-serif';
+    ents.forEach(([eff, n], k) => {
+      g.fillStyle = EFFECTS[eff] || '#fff';
+      g.fillText(n + ' ' + eff, 24, y0 + 34 + k * 28);
+    });
+  }
+
+  c.toBlob(async blob => {
+    if (!blob) return setStatus('Não consegui gerar a imagem.');
+    try {
+      const dl = await window.claude?.use?.('downloads');
+      if (dl) {
+        await dl.save({ filename: nomeArq, data: blob });
+        setStatus('Imagem salva.');
+        return;
+      }
+    } catch (e) {
+      setStatus('Erro ao salvar a imagem: ' + (e && e.message ? e.message : 'tente de novo'));
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nomeArq;
+    a.click();
+    setStatus('Imagem baixada: ' + nomeArq);
+  }, vertical ? 'image/jpeg' : 'image/png', 0.92);
+}
+
+$('#exportImg').onclick = () => exportarImagem(false);
+$('#exportImg916').onclick = () => exportarImagem(true);
+
+function showTab(t) {
+  document.querySelectorAll('[data-tab]').forEach(el => {
+    if (el.tagName === 'BUTTON') el.classList.toggle('on', el.dataset.tab === t);
+    else el.classList.toggle('active', el.dataset.tab === t);
+  });
+  window.scrollTo(0, 0);
+}
+
+$('#abrirExport').onclick = () => { $('#exportModal').style.display = 'flex'; };
+function fecharExport() { $('#exportModal').style.display = 'none'; }
+$('#expCancelar').onclick = fecharExport;
+$('#exportModal').addEventListener('click', e => { if (e.target.id === 'exportModal') fecharExport(); });
+$('#expPdf').onclick = () => { fecharExport(); $('#exportPdf').click(); };
+$('#expImg').onclick = () => { fecharExport(); $('#exportImg').click(); };
+$('#expImg916').onclick = () => { fecharExport(); $('#exportImg916').click(); };
+
+$('#abrirAjuda').onclick = () => { $('#ajudaModal').style.display = 'flex'; };
+$('#fecharAjuda').onclick = () => { $('#ajudaModal').style.display = 'none'; };
+$('#ajudaModal').addEventListener('click', e => { if (e.target.id === 'ajudaModal') $('#ajudaModal').style.display = 'none'; });
+
+function renderStock() {
+  const box = $('#stockBox');
+  if (!box) return;
+  if (box.contains(document.activeElement)) return;
+  box.innerHTML = '';
+  ordenados().forEach(eff => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.style.marginBottom = '6px';
+    const name = document.createElement('span');
+    name.style.flex = '1';
+    name.style.fontWeight = '700';
+    name.style.color = EFFECTS[eff];
+    name.textContent = eff;
+    const unEl = document.createElement('span');
+    if (UNIDADES[eff]) {
+      unEl.textContent = UNIDADES[eff];
+      unEl.style.cssText = 'font-size:13px;color:#8a93a6;white-space:nowrap;';
+    }
+    const qty = document.createElement('input');
+    qty.type = 'number';
+    qty.min = '0';
+    qty.placeholder = 'sem estoque';
+    qty.style.width = '120px';
+    qty.value = (eff in STOCK) ? STOCK[eff] : '';
+    const applyQty = () => {
+      if (qty.value === '') delete STOCK[eff];
+      else STOCK[eff] = Math.max(0, parseInt(qty.value, 10) || 0);
+    };
+    qty.oninput = () => {
+      applyQty();
+      const u = usedCount(eff);
+      info.textContent = (eff in STOCK) ? 'usados ' + u + ' · restam ' + Math.max(0, STOCK[eff] - u) : 'usados ' + u;
+    };
+    qty.onchange = () => {
+      applyQty();
+      render();
+    };
+    const info = document.createElement('span');
+    info.className = 'muted';
+    const used = usedCount(eff);
+    info.textContent = (eff in STOCK)
+      ? 'usados ' + used + ' · restam ' + Math.max(0, STOCK[eff] - used)
+      : 'usados ' + used;
+    const handle = document.createElement('div');
+    handle.textContent = '\u21C5';
+    handle.title = 'Deslize para cima ou para baixo';
+    handle.style.cssText = 'touch-action:none;user-select:none;-webkit-user-select:none;width:38px;height:38px;flex:0 0 38px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#161c2a;border:1px solid #2a3245;font-size:18px;cursor:ns-resize;color:#a9a3c9;';
+    let startY = 0, startVal = 0, drag = false;
+    handle.onpointerdown = e => {
+      drag = true;
+      startY = e.clientY;
+      startVal = (eff in STOCK) ? STOCK[eff] : 0;
+      handle.setPointerCapture(e.pointerId);
+    };
+    handle.onpointermove = e => {
+      if (!drag) return;
+      const passos = Math.round((startY - e.clientY) / 12);
+      const v = Math.max(0, startVal + passos);
+      STOCK[eff] = v;
+      qty.value = v;
+      const u = usedCount(eff);
+      info.textContent = 'usados ' + u + ' · restam ' + Math.max(0, v - u);
+    };
+    const fimArraste = () => {
+      if (!drag) return;
+      drag = false;
+      render();
+    };
+    handle.onpointerup = fimArraste;
+    handle.onpointercancel = fimArraste;
+    if (UNIDADES[eff]) {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'position:relative;width:200px;flex:0 0 200px;';
+      qty.style.width = '100%';
+      qty.style.paddingRight = '106px';
+      unEl.style.cssText = 'position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12px;color:#8a93a6;pointer-events:none;white-space:nowrap;';
+      wrap.append(qty, unEl);
+      row.append(name, wrap, handle);
+    } else {
+      row.append(name, qty, handle);
+    }
+    box.appendChild(row);
+  });
+}
+
+function renderReport() {
+  const box = $('#report');
+  if (!box) return;
+  const counts = {};
+  songs.forEach(s => s.effects.forEach(e => { counts[e.eff] = (counts[e.eff] || 0) + 1; }));
+  const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  box.innerHTML = '';
+  if (!entries.length) { box.textContent = 'Nenhum efeito marcado ainda.'; return; }
+  const total = entries.reduce((t, [, n]) => t + n, 0);
+  const head = document.createElement('div');
+  head.style.fontWeight = '700';
+  head.textContent = 'Total: ' + total;
+  box.appendChild(head);
+  entries.forEach(([eff, n]) => {
+    const line = document.createElement('div');
+    line.textContent = n + ' ' + eff;
+    line.style.color = EFFECTS[eff] === '#ffffff' ? '#ffffff' : (EFFECTS[eff] || '#ffffff');
+    box.appendChild(line);
+  });
+}
+
+function openModal(id) {
+  curId = id;
+  $('#modal').style.display = 'flex';
+  drawModal();
+}
+
+function closeModal() {
+  $('#modal').style.display = 'none';
+  curId = null;
+  render();
+}
+
+function drawModal() {
+  const s = songs.find(x => x.id === curId);
+  if (!s) return closeModal();
+  $('#modalName').value = s.name;
+  const box = $('#modalEffects');
+  box.innerHTML = '';
+  ordenados().forEach(eff => {
+    const has = s.effects.some(e => e.eff === eff);
+    if (!has && available(eff) <= 0) return;
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.style.marginBottom = '8px';
+
+    const chip = document.createElement('button');
+    chip.className = 'chip' + (has ? ' on' : '');
+    chip.textContent = eff + (has ? '' : ' (' + (available(eff) === Infinity ? '∞' : Math.max(0, available(eff))) + ')');
+    chip.disabled = !has && available(eff) <= 0;
+    chip.style.opacity = chip.disabled ? '0.4' : '1';
+    chip.style.background = EFFECTS[eff];
+    chip.style.color = '#111';
+    chip.onclick = () => {
+      if (has) s.effects = s.effects.filter(e => e.eff !== eff);
+      else {
+        if (available(eff) <= 0) return setStatus('Sem estoque de ' + eff + '.');
+        s.effects.push({ eff, drop: 1 });
+      }
+      render();
+    };
+    row.appendChild(chip);
+
+    DROPS.forEach(d => {
+      const on = s.effects.some(e => e.eff === eff && e.drop === d);
+      const lab = document.createElement('label');
+      lab.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid #2e323c;border-radius:999px;cursor:pointer;font-size:14px;' + (on ? 'background:#22c55e;color:#111;font-weight:700;' : 'color:#fff;');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = on;
+      cb.style.width = 'auto';
+      cb.onchange = () => {
+        const idx = s.effects.findIndex(e => e.eff === eff && e.drop === d);
+        if (cb.checked && idx < 0) {
+          if (available(eff) <= 0) { cb.checked = false; return setStatus('Sem estoque de ' + eff + '.'); }
+          s.effects.push({ eff, drop: d });
+        }
+        if (!cb.checked && idx >= 0) s.effects.splice(idx, 1);
+        render();
+      };
+      lab.append(cb, document.createTextNode('Drop ' + d));
+      row.appendChild(lab);
+    });
+    box.appendChild(row);
+  });
+}
+
+function drawModalOld() {
+  const s = songs.find(x => x.id === curId);
+  if (!s) return closeModal();
+  $('#modalName').value = s.name;
+  const box = $('#modalEffects');
+  box.innerHTML = '';
+
+  ordenados().forEach(eff => {
+    const cur = s.effects.find(e => e.eff === eff);
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.style.marginBottom = '8px';
+
+    const chip = document.createElement('button');
+    chip.className = 'chip' + (cur ? ' on' : '');
+    chip.textContent = eff;
+    chip.style.background = EFFECTS[eff];
+    chip.style.color = '#111';
+    chip.onclick = () => {
+      if (cur) s.effects = s.effects.filter(e => e.eff !== eff);
+      else s.effects.push({ eff, drop: 1 });
+      render();
+    };
+    row.appendChild(chip);
+
+    if (cur) {
+      DROPS.forEach(d => {
+        const b = document.createElement('button');
+        b.className = 'small' + (cur.drop === d ? ' primary' : '');
+        b.textContent = d ? 'Drop ' + d : 'Sem drop';
+        b.onclick = () => { cur.drop = d; render(); };
+        row.appendChild(b);
+      });
+    }
+    box.appendChild(row);
+  });
+}
+
+$('#modalName').addEventListener('input', e => {
+  const s = songs.find(x => x.id === curId);
+  if (!s) return;
+  s.name = e.target.value;
+  render();
+});
+
+$('#modalClose').onclick = closeModal;
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+/* ---------- Efeitos e cores ---------- */
+
+function renderEffects() {
+  autoSaveLista();
+  renderReport();
+  renderStock();
+  saveEffectsIfChanged();
+  const box = $('#effectMgr');
+  box.innerHTML = '';
+  ordenados().forEach(name => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.style.marginBottom = '6px';
+
+    const color = document.createElement('input');
+    color.type = 'color';
+    color.value = EFFECTS[name];
+    color.style.width = '48px';
+    color.style.padding = '2px';
+    color.oninput = () => { EFFECTS[name] = color.value; render(); };
+
+    const txt = document.createElement('input');
+    txt.type = 'text';
+    txt.value = name;
+    txt.style.flex = '1';
+    txt.onchange = () => {
+      const novo = txt.value.trim();
+      if (!novo || (novo !== name && EFFECTS[novo])) { txt.value = name; return; }
+      EFFECTS[novo] = EFFECTS[name];
+      delete EFFECTS[name];
+      songs.forEach(s => s.effects.forEach(e => { if (e.eff === name) e.eff = novo; }));
+      render();
+    };
+
+    const del = document.createElement('button');
+    del.textContent = '\u2715';
+    del.style.color = '#e5484d';
+    del.onclick = () => {
+      
+      delete EFFECTS[name];
+      songs.forEach(s => { s.effects = s.effects.filter(e => e.eff !== name); });
+      render();
+    };
+
+    row.append(color, txt, del);
+    box.appendChild(row);
+  });
+}
+
+$('#addEffect').onclick = () => {
+  const n = ($('#newEffectName').value || '').trim();
+  if (!n) return setStatus('Digite o nome do efeito.');
+  if (EFFECTS[n]) return setStatus('Já existe um efeito com esse nome.');
+  EFFECTS[n] = '#9ca3af';
+  $('#newEffectName').value = '';
+  setStatus('Efeito "' + n + '" criado. Ajuste a cor se quiser.');
+  render();
+};
+
+/* ---------- Exportar ---------- */
+
+function download(name, content, type) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+$('#exportJson').onclick = () => {
+  const out = songs.map((s, i) => ({
+    ordem: i + 1,
+    musica: s.name,
+    efeitos: s.effects.map(e => ({ efeito: e.eff, drop: e.drop }))
+  }));
+  download('setlist-efeitos.json', JSON.stringify(out, null, 2), 'application/json');
+};
+
+$('#exportCsv').onclick = () => {
+  const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = songs.map((s, i) => {
+    const efeitos = s.effects.map(e => e.eff + (e.drop ? ' drop ' + e.drop : '')).join(' + ');
+    return [i + 1, s.name, efeitos].map(esc).join(',');
+  });
+  download('setlist-efeitos.csv', ['ordem,musica,efeitos', ...lines].join('\n'), 'text/csv');
+};
+
+render();
+$('#colBg').oninput = e => document.documentElement.style.setProperty('--bg', e.target.value);
+$('#colPanel').oninput = e => document.documentElement.style.setProperty('--panel', e.target.value);
+$('#colText').oninput = e => document.documentElement.style.setProperty('--text', e.target.value);
+$('#resetTheme').onclick = () => {
+  ['--bg', '--panel', '--text'].forEach(v => document.documentElement.style.removeProperty(v));
+  $('#colBg').value = '#14161b';
+  $('#colPanel').value = '#1e2128';
+  $('#colText').value = '#e8eaf0';
+};
+
+async function loadEffects() {
+  try {
+    const db = await window.claude?.use?.('db');
+    if (db) {
+      const ref = await userDocRef(db, 'config-estoque');
+      const snap = ref ? await ref.get() : null;
+      const d = snap && snap.exists ? snap.data() : null;
+      if (d && d.efeitos) EFFECTS = d.efeitos;
+      if (d && d.estoque) STOCK = { ...d.estoque, ...STOCK };
+    }
+  } catch (e) {}
+  const NOVOS = {'TORTA':'#22d3ee','LEQUE':'#2563eb','PAPEL':'#ffffff','SERPENTINA':'#c4b5fd'};
+  Object.keys(NOVOS).forEach(k => { if (!(k in EFFECTS)) EFFECTS[k] = NOVOS[k]; });
+  delete EFFECTS['STADIUM SHOT'];
+  if (EFFECTS['MICRO COMET']) { EFFECTS['COMET'] = EFFECTS['MICRO COMET']; delete EFFECTS['MICRO COMET']; }
+  if (EFFECTS['MICRO MINE']) { EFFECTS['MINE'] = EFFECTS['MICRO MINE']; delete EFFECTS['MICRO MINE']; }
+  if (STOCK['MICRO COMET'] !== undefined) { STOCK['COMET'] = STOCK['MICRO COMET']; delete STOCK['MICRO COMET']; }
+  if (STOCK['MICRO MINE'] !== undefined) { STOCK['MINE'] = STOCK['MICRO MINE']; delete STOCK['MICRO MINE']; }
+  effectsLoaded = true;
+  lastSavedEffects = JSON.stringify([EFFECTS, STOCK]);
+  render();
+  hideLoading();
+}
+
+function saveEffectsIfChanged() {
+  if (!effectsLoaded) return;
+  const json = JSON.stringify([EFFECTS, STOCK]);
+  if (json === lastSavedEffects) return;
+  lastSavedEffects = json;
+  const snap = { efeitos: JSON.parse(JSON.stringify(EFFECTS)), estoque: JSON.parse(JSON.stringify(STOCK)) };
+  dbQueue = dbQueue.then(async () => {
+    const db = await window.claude?.use?.('db');
+    if (db) { const ref = await userDocRef(db, 'config-estoque'); if (ref) await ref.set(snap); }
+  }).catch(() => setStatus('Não foi possível salvar agora. Tente de novo.'));
+}
+
+$('#ocrBtn').onclick = async () => {
+  const f = $('#imgFile').files[0];
+  if (!f) return alert('Escolha um print primeiro.');
+  setStatus('Lendo o print...');
+  try {
+    const sample = await window.claude?.use?.('sample');
+    if (!sample) return setStatus('Leitura automática indisponível nesta visualização. Cole o texto abaixo.');
+    const lim = await sample.limits();
+    if (!lim.images) return setStatus('Esta visualização não aceita imagens. Cole o texto abaixo.');
+    const r = await sample(
+      'Transcreva todas as linhas de música desta imagem, uma por linha, na mesma ordem. Mantenha o texto exatamente como aparece. Não adicione numeração, explicações nem comentários. Responda somente com as linhas.',
+      { images: [f] }
+    );
+    setSongsFromText(r.text);
+    setStatus(songs.length + ' músicas lidas. Confira os nomes antes de definir os efeitos.');
+  } catch (err) {
+    setStatus('Não consegui ler o print. Cole o texto abaixo.');
+  }
+};
+
+$('#clearNoFx').onclick = () => {
+  const n = songs.filter(s => !s.effects.length).length;
+  songs = songs.filter(s => s.effects.length);
+  render();
+  setStatus(n ? n + ' música(s) sem efeito foram removidas.' : 'Não há músicas sem efeito.');
+};
+
+$('#exportPdf').onclick = async () => {
+  const withFx = songs.filter(s => s.effects.length);
+  if (!withFx.length) return setStatus('Nenhuma música com efeito marcado.');
+  const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const rows = withFx.map((sg, i) =>
+    `<tr><td>${i + 1}</td><td>${esc(sg.name)}</td><td>${sg.effects.map(e =>
+      `<span class="tag" style="background:${EFFECTS[e.eff] || '#888'}">${esc(e.eff)}${e.drop ? ' · drop ' + e.drop : ''}</span>`
+    ).join('')}</td></tr>`
+  ).join('');
+  const cnt = {};
+  songs.forEach(sg => sg.effects.forEach(e => { cnt[e.eff] = (cnt[e.eff] || 0) + 1; }));
+  const ents = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
+  const totalUsos = ents.reduce((t, [, n]) => t + n, 0);
+  const reportHtml = ents.length
+    ? `<div class="relatorio"><h2>Relatório</h2><p><b>Total: ${totalUsos}</b></p><div>${ents.map(([e, n]) =>
+        `<span class="tag" style="background:${EFFECTS[e] || '#888'}">${n} ${esc(e)}</span>`).join('')}</div></div>`
+    : '';
+  const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Setlist SFX</title><style>
+    @page { size: A4; margin: 12mm; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { font-family: system-ui, sans-serif; background:#120c24; color:#f4f2ff; padding:24px; margin:0; }
+    h1 { display:inline-block; padding:10px 26px; border-radius:999px; background:linear-gradient(90deg,#2dd4bf,#7c5cff); color:#fff; font-family:'Arial Black','Helvetica Neue',Arial,sans-serif; font-size:20px; margin:0 0 8px; }
+    .sub { color:#a9a3c9; margin:0 0 18px; font-size:15px; font-weight:600; }
+    table { width:100%; border-collapse:collapse; font-size:14px; }
+    th, td { padding:9px 8px; text-align:left; vertical-align:middle; border-bottom:1px solid #2a2158; }
+    th { color:#a9a3c9; font-weight:600; font-size:12px; text-transform:uppercase; }
+    .tag { display:inline-block; padding:6px 14px; border-radius:999px; color:#111; font-size:17px; font-weight:700; margin:4px 6px 4px 0; }
+    h2 { margin-top:28px; font-size:24px; }
+    .relatorio p { font-size:20px; margin:8px 0 12px; }
+  </style></head><body>
+    <h1>Setlist | SFX</h1>
+    <div class="sub">${esc(listaAtual || 'Show sem nome')}</div>
+    <table><thead><tr><th>#</th><th>Música</th><th>Efeitos</th></tr></thead><tbody>${rows}</tbody></table>
+    ${reportHtml}
+  </body></html>`;
+  try {
+    const dl = await window.claude?.use?.('downloads');
+    if (dl) {
+      await dl.save({ filename: nomeArquivo('html'), data: new Blob([html], { type: 'text/html' }) });
+      setStatus('Arquivo salvo. Abra o HTML no navegador, toque em Imprimir e escolha Salvar como PDF.');
+      return;
+    }
+  } catch (err) {
+    setStatus('Erro ao salvar o arquivo: ' + (err && err.message ? err.message : 'tente de novo'));
+    return;
+  }
+  const blob = new Blob([html], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = nomeArquivo('html');
+  a.click();
+  setStatus('Arquivo baixado. Abra o HTML no navegador e imprima como PDF.');
+};
+loadEffects();
+loadListas();
+setTimeout(() => { const l = document.getElementById('loading'); if (l) l.remove(); }, 10000);
+showTab('listas');
+</script>
+</body>
+</html>
